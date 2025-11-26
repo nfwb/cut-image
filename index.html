@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片上传与裁剪工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+        
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+        
+        .preview-section {
+            flex: 1.5;
+            min-width: 350px;
+            padding: 20px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #6a11cb;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            background-color: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            background-color: #eef2ff;
+            border-color: #2575fc;
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+            margin: 10px 5px;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #6a11cb;
+            color: #6a11cb;
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover {
+            background: #6a11cb;
+            color: white;
+        }
+        
+        .preview-container {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            background-color: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+        
+        .crop-controls {
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #6a11cb;
+            cursor: pointer;
+        }
+        
+        .value-display {
+            width: 50px;
+            text-align: center;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #6a11cb;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .placeholder-text {
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .upload-section, .preview-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .app-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>图片上传与裁剪工具</h1>
+            <p class="subtitle">上传图片并在线裁剪到完美尺寸</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="upload-section">
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <h3>拖放图片到这里</h3>
+                    <p>或</p>
+                    <button class="btn" id="browse-btn">选择图片</button>
+                    <input type="file" id="file-input" class="file-input" accept="image/*">
+                </div>
+                
+                <div class="instructions">
+                    <h3>使用说明</h3>
+                    <ol>
+                        <li>点击"选择图片"或拖放图片到上传区域</li>
+                        <li>使用裁剪控制工具调整裁剪区域</li>
+                        <li>预览裁剪后的效果</li>
+                        <li>点击"下载裁剪后的图片"保存结果</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h2>预览与裁剪</h2>
+                <div class="preview-container">
+                    <img id="preview-image" src="" alt="预览图片">
+                    <p id="preview-placeholder" class="placeholder-text">图片将在这里显示</p>
+                    <canvas id="crop-canvas" style="display: none;"></canvas>
+                </div>
+                
+                <div class="crop-controls">
+                    <div class="control-group">
+                        <label for="crop-width">裁剪宽度</label>
+                        <div class="slider-container">
+                            <input type="range" id="crop-width" min="50" max="800" value="400">
+                            <span class="value-display" id="width-value">400px</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="crop-height">裁剪高度</label>
+                        <div class="slider-container">
+                            <input type="range" id="crop-height" min="50" max="600" value="300">
+                            <span class="value-display" id="height-value">300px</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="crop-x">水平位置</label>
+                        <div class="slider-container">
+                            <input type="range" id="crop-x" min="0" max="100" value="0">
+                            <span class="value-display" id="x-value">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="crop-y">垂直位置</label>
+                        <div class="slider-container">
+                            <input type="range" id="crop-y" min="0" max="100" value="0">
+                            <span class="value-display" id="y-value">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn" id="reset-btn">重置图片</button>
+                    <button class="btn" id="crop-btn">应用裁剪</button>
+                    <button class="btn" id="download-btn" disabled>下载裁剪后的图片</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const previewImage = document.getElementById('preview-image');
+            const previewPlaceholder = document.getElementById('preview-placeholder');
+            const cropCanvas = document.getElementById('crop-canvas');
+            const ctx = cropCanvas.getContext('2d');
+            
+            // 裁剪控制元素
+            const cropWidth = document.getElementById('crop-width');
+            const cropHeight = document.getElementById('crop-height');
+            const cropX = document.getElementById('crop-x');
+            const cropY = document.getElementById('crop-y');
+            
+            // 显示值的元素
+            const widthValue = document.getElementById('width-value');
+            const heightValue = document.getElementById('height-value');
+            const xValue = document.getElementById('x-value');
+            const yValue = document.getElementById('y-value');
+            
+            // 按钮元素
+            const resetBtn = document.getElementById('reset-btn');
+            const cropBtn = document.getElementById('crop-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            let originalImage = null;
+            let isImageLoaded = false;
+            
+            // 事件监听器
+            browseBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('drop', handleFileDrop);
+            
+            // 裁剪控制事件
+            cropWidth.addEventListener('input', updateCropPreview);
+            cropHeight.addEventListener('input', updateCropPreview);
+            cropX.addEventListener('input', updateCropPreview);
+            cropY.addEventListener('input', updateCropPreview);
+            
+            // 按钮事件
+            resetBtn.addEventListener('click', resetImage);
+            cropBtn.addEventListener('click', applyCrop);
+            downloadBtn.addEventListener('click', downloadImage);
+            
+            // 处理文件选择
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    loadImage(file);
+                }
+            }
+            
+            // 处理拖放
+            function handleDragOver(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#eef2ff';
+                uploadArea.style.borderColor = '#2575fc';
+            }
+            
+            function handleFileDrop(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#f8f9ff';
+                uploadArea.style.borderColor = '#6a11cb';
+                
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    loadImage(file);
+                }
+            }
+            
+            // 加载图片
+            function loadImage(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    originalImage = new Image();
+                    originalImage.onload = function() {
+                        previewImage.src = e.target.result;
+                        previewImage.style.display = 'block';
+                        previewPlaceholder.style.display = 'none';
+                        isImageLoaded = true;
+                        
+                        // 设置裁剪画布尺寸
+                        cropCanvas.width = originalImage.width;
+                        cropCanvas.height = originalImage.height;
+                        
+                        // 初始化裁剪参数
+                        initializeCropControls();
+                        updateCropPreview();
+                        
+                        // 启用下载按钮
+                        downloadBtn.disabled = false;
+                    };
+                    originalImage.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // 初始化裁剪控制
+            function initializeCropControls() {
+                const maxWidth = Math.min(800, originalImage.width);
+                const maxHeight = Math.min(600, originalImage.height);
+                
+                cropWidth.max = originalImage.width;
+                cropHeight.max = originalImage.height;
+                
+                cropWidth.value = maxWidth;
+                cropHeight.value = maxHeight;
+                
+                widthValue.textContent = `${maxWidth}px`;
+                heightValue.textContent = `${maxHeight}px`;
+                
+                cropX.value = 0;
+                cropY.value = 0;
+                
+                xValue.textContent = '0%';
+                yValue.textContent = '0%';
+            }
+            
+            // 更新裁剪预览
+            function updateCropPreview() {
+                if (!isImageLoaded) return;
+                
+                // 更新显示值
+                widthValue.textContent = `${cropWidth.value}px`;
+                heightValue.textContent = `${cropHeight.value}px`;
+                xValue.textContent = `${cropX.value}%`;
+                yValue.textContent = `${cropY.value}%`;
+                
+                // 计算实际裁剪区域
+                const cropWidthPx = parseInt(cropWidth.value);
+                const cropHeightPx = parseInt(cropHeight.value);
+                const cropXPx = (originalImage.width - cropWidthPx) * (parseInt(cropX.value) / 100);
+                const cropYPx = (originalImage.height - cropHeightPx) * (parseInt(cropY.value) / 100);
+                
+                // 绘制裁剪预览
+                ctx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+                ctx.drawImage(originalImage, 0, 0);
+                
+                // 绘制半透明覆盖层
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+                
+                // 清除裁剪区域
+                ctx.clearRect(cropXPx, cropYPx, cropWidthPx, cropHeightPx);
+                
+                // 绘制裁剪边框
+                ctx.strokeStyle = '#6a11cb';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(cropXPx, cropYPx, cropWidthPx, cropHeightPx);
+                
+                // 更新预览图像
+                previewImage.src = cropCanvas.toDataURL();
+            }
+            
+            // 应用裁剪
+            function applyCrop() {
+                if (!isImageLoaded) return;
+                
+                const cropWidthPx = parseInt(cropWidth.value);
+                const cropHeightPx = parseInt(cropHeight.value);
+                const cropXPx = (originalImage.width - cropWidthPx) * (parseInt(cropX.value) / 100);
+                const cropYPx = (originalImage.height - cropHeightPx) * (parseInt(cropY.value) / 100);
+                
+                // 创建新的画布用于裁剪后的图像
+                const resultCanvas = document.createElement('canvas');
+                resultCanvas.width = cropWidthPx;
+                resultCanvas.height = cropHeightPx;
+                const resultCtx = resultCanvas.getContext('2d');
+                
+                // 绘制裁剪后的图像
+                resultCtx.drawImage(
+                    originalImage,
+                    cropXPx, cropYPx, cropWidthPx, cropHeightPx,
+                    0, 0, cropWidthPx, cropHeightPx
+                );
+                
+                // 更新预览图像
+                previewImage.src = resultCanvas.toDataURL();
+                
+                // 更新原始图像为裁剪后的图像
+                originalImage = new Image();
+                originalImage.onload = function() {
+                    cropCanvas.width = originalImage.width;
+                    cropCanvas.height = originalImage.height;
+                    initializeCropControls();
+                };
+                originalImage.src = resultCanvas.toDataURL();
+            }
+            
+            // 重置图片
+            function resetImage() {
+                if (originalImage) {
+                    previewImage.src = originalImage.src;
+                    initializeCropControls();
+                    updateCropPreview();
+                }
+            }
+            
+            // 下载图片
+            function downloadImage() {
+                if (!isImageLoaded) return;
+                
+                const link = document.createElement('a');
+                link.download = 'cropped-image.png';
+                link.href = previewImage.src;
+                link.click();
+            }
+        });
+    </script>
+</body>
+</html>
